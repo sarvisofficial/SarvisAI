@@ -1,8 +1,24 @@
 import { useState, useEffect, useRef } from 'react'
-import './App.css'
+import {
+  Sun,
+  Moon,
+  Plus,
+  KeyRound,
+  SendHorizontal,
+  Sparkles,
+  Eye,
+  EyeOff,
+} from 'lucide-react'
+import AppSidebar from './components/sidebar/Sidebar'
+import {
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+} from '@/components/ui/sidebar'
 
 const KEY_STORAGE = 'sarvam_api_key'
 const CHAT_STORAGE = 'sarvam_chat_history'
+const THEME_STORAGE = 'sarvis_theme'
 const API_URL = 'https://api.sarvam.ai/v1/chat/completions'
 const MODEL = 'sarvam-105b'
 const SYSTEM_PROMPT =
@@ -65,18 +81,31 @@ function KeyDialog({ initialKey, onSave, onCancel, onRemove }) {
   }
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="key-title">
-      <div className="dialog">
-        <h2 id="key-title">Add your Sarvam AI API key</h2>
-        <p>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="key-title"
+    >
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 text-card-foreground shadow-xl">
+        <h2 id="key-title" className="text-lg font-semibold tracking-tight">
+          Add your Sarvam AI API key
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
           The key is saved only in this browser (localStorage) and sent only to
           api.sarvam.ai. Get one from the{' '}
-          <a href="https://dashboard.sarvam.ai" target="_blank" rel="noreferrer">
+          <a
+            href="https://dashboard.sarvam.ai"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-indigo-600 underline underline-offset-4 dark:text-indigo-400"
+          >
             Sarvam dashboard
           </a>
           .
         </p>
-        <div className="key-row">
+
+        <div className="mt-4 flex items-center gap-2">
           <input
             ref={inputRef}
             type={show ? 'text' : 'password'}
@@ -86,24 +115,44 @@ function KeyDialog({ initialKey, onSave, onCancel, onRemove }) {
             spellCheck={false}
             onChange={(e) => setValue(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
+            className="h-10 flex-1 rounded-lg border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
-          <button type="button" className="ghost" onClick={() => setShow((s) => !s)}>
-            {show ? 'Hide' : 'Show'}
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            className="inline-flex h-10 items-center justify-center rounded-lg border border-input bg-background px-3 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            aria-label={show ? 'Hide API key' : 'Show API key'}
+          >
+            {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>
         </div>
-        <div className="dialog-actions">
+
+        <div className="mt-5 flex items-center gap-2">
           {onRemove && (
-            <button type="button" className="danger" onClick={onRemove}>
+            <button
+              type="button"
+              onClick={onRemove}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+            >
               Remove key
             </button>
           )}
-          <span className="spacer" />
+          <span className="flex-1" />
           {onCancel && (
-            <button type="button" className="ghost" onClick={onCancel}>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="rounded-lg border border-input px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            >
               Cancel
             </button>
           )}
-          <button type="button" className="primary" onClick={submit} disabled={!value.trim()}>
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!value.trim()}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+          >
             Save key
           </button>
         </div>
@@ -113,6 +162,13 @@ function KeyDialog({ initialKey, onSave, onCancel, onRemove }) {
 }
 
 function App() {
+  const [theme, setTheme] = useState(() => {
+    const saved = store.get(THEME_STORAGE)
+    if (saved === 'light' || saved === 'dark') return saved
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light'
+  })
   const [apiKey, setApiKey] = useState(() => store.get(KEY_STORAGE) || '')
   const [showKeyDialog, setShowKeyDialog] = useState(() => !store.get(KEY_STORAGE))
   const [messages, setMessages] = useState(loadHistory)
@@ -122,6 +178,13 @@ function App() {
   const endRef = useRef(null)
   const abortRef = useRef(null)
   const textareaRef = useRef(null)
+
+  // Apply light/dark theme to <html> so Shadcn Sidebar + Chat stay in sync
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('dark', theme === 'dark')
+    store.set(THEME_STORAGE, theme)
+  }, [theme])
 
   // Persist chat history
   useEffect(() => {
@@ -140,6 +203,10 @@ function App() {
     el.style.height = 'auto'
     el.style.height = Math.min(el.scrollHeight, 160) + 'px'
   }, [input])
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }
 
   const saveKey = (key) => {
     store.set(KEY_STORAGE, key)
@@ -235,77 +302,156 @@ function App() {
   }
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-name">Sarvium Chat</span>
-          <span className="brand-sub">{MODEL}</span>
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset className="flex h-svh flex-col overflow-hidden bg-background text-foreground">
+        {/* Header */}
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-md">
+          <div className="flex items-center gap-2.5">
+            <SidebarTrigger className="-ml-1" />
+            <div className="h-4 w-px bg-border" />
+            <span className="text-sm font-semibold tracking-tight">
+              SarvisAI Chat
+            </span>
+            <span className="hidden rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-600 sm:inline-block dark:text-indigo-400">
+              {MODEL}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={clearChat}
+              disabled={!messages.length}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Plus className="size-3.5" />
+              <span className="hidden sm:inline">New chat</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowKeyDialog(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+            >
+              <KeyRound className="size-3.5 text-indigo-500" />
+              <span className="hidden sm:inline">API key</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              {theme === 'dark' ? (
+                <Sun className="size-4" />
+              ) : (
+                <Moon className="size-4" />
+              )}
+            </button>
+          </div>
+        </header>
+
+        {/* Scrollable Chat Thread */}
+        <main className="flex-1 overflow-y-auto px-4 py-6" aria-live="polite">
+          <div className="mx-auto flex max-w-3xl flex-col gap-4">
+            {messages.length === 0 && !loading && (
+              <div className="flex min-h-[55vh] flex-col items-center justify-center text-center">
+                <div className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-indigo-600/10 text-indigo-600 ring-1 ring-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-400">
+                  <Sparkles className="size-6" />
+                </div>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                  Ask anything, in any Indian language.
+                </h1>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                  Type a message below. Press Enter to send, or Shift+Enter for a new line.
+                </p>
+              </div>
+            )}
+
+            {messages.map((m, i) => (
+              <div
+                key={i}
+                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'
+                  }`}
+              >
+                <div
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed sm:max-w-[75%] ${m.role === 'user'
+                      ? 'bg-indigo-600 text-white shadow-sm'
+                      : 'border border-border/60 bg-muted/60 text-foreground'
+                    }`}
+                >
+                  {m.content}
+                </div>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="flex justify-start">
+                <div
+                  className="flex items-center gap-1.5 rounded-2xl border border-border/60 bg-muted/60 px-4 py-3"
+                  aria-label="Sarvam is replying"
+                >
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:-0.3s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:-0.15s]" />
+                  <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70" />
+                </div>
+              </div>
+            )}
+
+            {error && (
+              <div
+                className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+                role="alert"
+              >
+                {error}
+              </div>
+            )}
+            <div ref={endRef} />
+          </div>
+        </main>
+
+        {/* Composer + Compact One-Line Footer */}
+        <div className="shrink-0 border-t border-border/60 bg-background/80 px-4 pt-3 pb-2 backdrop-blur-md">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-sm focus-within:border-indigo-500/60 focus-within:ring-2 focus-within:ring-indigo-500/15">
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              placeholder="Message Sarvam AI..."
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={onKeyDown}
+              className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={send}
+              disabled={loading || !input.trim()}
+              aria-label="Send message"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 text-xs font-medium text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <span>Send</span>
+              <SendHorizontal className="size-3.5" />
+            </button>
+          </div>
+
+          <footer className="mx-auto mt-2 max-w-3xl truncate text-center text-[11px] text-muted-foreground/80">
+            SarvisAI · Powered by Sarvam AI ({MODEL}) · AI responses may contain inaccuracies.
+          </footer>
         </div>
-        <div className="topbar-actions">
-          <button type="button" className="ghost" onClick={clearChat} disabled={!messages.length}>
-            New chat
-          </button>
-          <button type="button" className="ghost" onClick={() => setShowKeyDialog(true)}>
-            API key
-          </button>
-        </div>
-      </header>
 
-      <main className="thread" aria-live="polite">
-        {messages.length === 0 && !loading && (
-          <div className="empty">
-            <h1>Ask anything, in any Indian language.</h1>
-            <p>Type a message below. Enter sends, Shift+Enter adds a new line.</p>
-          </div>
+        {showKeyDialog && (
+          <KeyDialog
+            initialKey={apiKey}
+            onSave={saveKey}
+            onCancel={apiKey ? () => setShowKeyDialog(false) : undefined}
+            onRemove={apiKey ? removeKey : undefined}
+          />
         )}
-
-        {messages.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            <div className="bubble">{m.content}</div>
-          </div>
-        ))}
-
-        {loading && (
-          <div className="msg assistant">
-            <div className="bubble typing" aria-label="Sarvam is replying">
-              <span />
-              <span />
-              <span />
-            </div>
-          </div>
-        )}
-
-        {error && (
-          <div className="error" role="alert">
-            {error}
-          </div>
-        )}
-        <div ref={endRef} />
-      </main>
-
-      <footer className="composer">
-        <textarea
-          ref={textareaRef}
-          rows={1}
-          value={input}
-          placeholder="Message Sarvam AI"
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={onKeyDown}
-        />
-        <button type="button" className="primary" onClick={send} disabled={loading || !input.trim()}>
-          Send
-        </button>
-      </footer>
-
-      {showKeyDialog && (
-        <KeyDialog
-          initialKey={apiKey}
-          onSave={saveKey}
-          onCancel={apiKey ? () => setShowKeyDialog(false) : undefined}
-          onRemove={apiKey ? removeKey : undefined}
-        />
-      )}
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   )
 }
 
