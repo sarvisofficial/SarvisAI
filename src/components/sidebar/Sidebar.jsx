@@ -49,6 +49,7 @@ import {
     SidebarRail,
     useSidebar,
 } from "@/components/ui/sidebar";
+import AppLogo from "../../assets/AppLogo.jpg";
 
 const defaultData = {
     teams: [
@@ -102,13 +103,12 @@ const defaultData = {
         { name: "Travel", url: "#", icon: Map },
     ],
 };
-
-export function TeamSwitcher({ teams = [] }) {
-    const { isMobile } = useSidebar();
-    const [activeTeam, setActiveTeam] = React.useState(teams[0]);
+function TeamSwitcher({ teams }) {
+    const { isMobile } = useSidebar()
+    const [activeTeam, setActiveTeam] = React.useState(teams[0])
 
     if (!activeTeam) {
-        return null;
+        return null
     }
 
     return (
@@ -124,8 +124,8 @@ export function TeamSwitcher({ teams = [] }) {
                                 <activeTeam.logo className="size-4" />
                             </div>
                             <div className="grid flex-1 text-left text-sm leading-tight">
-                                <span className="truncate font-medium">{activeTeam.name}</span>
-                                <span className="truncate text-xs">{activeTeam.plan}</span>
+                                <span className=" font-medium">{activeTeam.name}</span>
+                                <span className=" text-xs">{activeTeam.plan}</span>
                             </div>
                             <ChevronsUpDown className="ml-auto" />
                         </SidebarMenuButton>
@@ -163,8 +163,9 @@ export function TeamSwitcher({ teams = [] }) {
                 </DropdownMenu>
             </SidebarMenuItem>
         </SidebarMenu>
-    );
+    )
 }
+
 
 export function NavMain({ items = [] }) {
     return (
@@ -268,7 +269,25 @@ export function AppSidebar({
     return (
         <Sidebar collapsible="icon" {...props}>
             <SidebarHeader>
-                <TeamSwitcher teams={teams} />
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton size="lg" asChild>
+                            <a href="/">
+                                <div className="flex aspect-square size-7 items-center justify-center overflow-hidden rounded-lg">
+                                    <img
+                                        src={AppLogo}
+                                        alt="SarvisAI Logo"
+                                        className="size-full object-cover"
+                                    />
+
+                                </div>
+                            </a>
+                            <div className="grid flex-1 text-left text-xl leading-tight">
+                                <span className="truncate font-semibold">SarvisAI</span>
+                            </div>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
                 <NavMain items={navMain} />
