@@ -2,7 +2,7 @@
 
 An open-source AI chat app for Indian languages, powered by the [Sarvam AI](https://www.sarvam.ai) API. It runs entirely in your browser: there is no backend and no database.
 
-**Live demo:** https://sarvis-ai.vercel.app
+**Live demo:** https://www.sarvisai.com
 
 ## Features
 
