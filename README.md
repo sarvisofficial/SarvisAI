@@ -1,6 +1,11 @@
 # SarvisAI
 
-SarvisAI + AI Engine: the open-source AI agent platform. Powered by Sarvam AI.
+**An open-source AI engine for Indian languages, powered by Sarvam AI.**
+
+SarvisAI brings chat, tool use, memory and multi-step agents together in one
+workspace, in Hindi, Kannada, Tamil, Telugu and more. Bring your own Sarvam API
+key. Everything runs in your browser, with no backend and no database.
+
 
 **Live demo:** https://www.sarvisai.com
 
