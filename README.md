@@ -1,6 +1,6 @@
 # SarvisAI
 
-An open-source AI chat app for Indian languages, powered by the [Sarvam AI](https://www.sarvam.ai) API. It runs entirely in your browser: there is no backend and no database.
+SarvisAI + AI Engine: the open-source AI agent platform. Powered by Sarvam AI.
 
 **Live demo:** https://www.sarvisai.com
 
