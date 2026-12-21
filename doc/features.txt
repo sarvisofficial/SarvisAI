@@ -1,0 +1,3 @@
+1. Video to audio to converter: Add video to audio converter, with prompt (ex: user says convert this video into audio), 
+It will choose which api should call and it will display thinking and code and display like it is executing code and converting into audio.
+
