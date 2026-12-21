@@ -194,7 +194,6 @@ export function NavProjects({ projects = [] }) {
 
 
 export function AppSidebar({
-    teams = defaultData.teams,
     navMain = defaultData.navMain,
     projects = defaultData.projects,
     ...props

@@ -2,7 +2,11 @@
     "git.ignoreLimitWarning": true,
     "cSpell.words": [
         "codacy",
+        "njsproj",
+        "ntvs",
         "SARVAMAI",
-        "Sarvis"
+        "Sarvis",
+        "shadcn",
+        "topbar"
     ]
 }
