@@ -17,6 +17,7 @@ import {
     Terminal,
     X,
 } from 'lucide-react'
+import Header from '@/components/header/Header'
 
 const STORAGE_KEY = 'sarvis_connected_plugins'
 
@@ -312,75 +313,80 @@ const Plugins = () => {
     }
 
     return (
-        <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
-            <header className="mb-6">
-                <h1 className="text-2xl font-bold tracking-tight">Plugins</h1>
-                <p className="mt-1 text-sm text-muted-foreground">
-                    Connect tools and apps so the AI can work with them.{' '}
-                    <span className="font-medium text-foreground">
-                        {connected.length} connected
-                    </span>
-                </p>
-            </header>
+        <>
+            <Header />
 
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="relative w-full sm:max-w-xs">
-                    <Search
-                        size={16}
-                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                    />
-                    <input
-                        type="search"
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Search plugins"
-                        className="w-full rounded-lg border bg-background py-2 pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    />
-                </div>
 
-                <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map((c) => (
-                        <button
-                            key={c}
-                            type="button"
-                            onClick={() => setCategory(c)}
-                            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${category === c
+            <div className="mx-auto w-full max-w-6xl p-4 sm:p-6">
+                <header className="mb-6">
+                    <h1 className="text-2xl font-bold tracking-tight">Plugins</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Connect tools and apps so the AI can work with them.{' '}
+                        <span className="font-medium text-foreground">
+                            {connected.length} connected
+                        </span>
+                    </p>
+                </header>
+
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="relative w-full sm:max-w-xs">
+                        <Search
+                            size={16}
+                            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <input
+                            type="search"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            placeholder="Search plugins"
+                            className="w-full rounded-lg border bg-background py-2 pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        />
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                        {CATEGORIES.map((c) => (
+                            <button
+                                key={c}
+                                type="button"
+                                onClick={() => setCategory(c)}
+                                className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${category === c
                                     ? 'border-primary bg-primary text-primary-foreground'
                                     : 'text-muted-foreground hover:bg-muted'
-                                }`}
-                        >
-                            {c}
-                        </button>
-                    ))}
+                                    }`}
+                            >
+                                {c}
+                            </button>
+                        ))}
+                    </div>
                 </div>
+
+                {filtered.length === 0 ? (
+                    <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
+                        No plugins match your search.
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {filtered.map((plugin) => (
+                            <PluginCard
+                                key={plugin.id}
+                                plugin={plugin}
+                                connected={connected.includes(plugin.id)}
+                                onAdd={setPending}
+                                onRemove={disconnect}
+                            />
+                        ))}
+                    </div>
+                )}
+
+                {pending && (
+                    <ConnectDialog
+                        plugin={pending}
+                        onConfirm={connect}
+                        onCancel={() => setPending(null)}
+                    />
+                )}
             </div>
-
-            {filtered.length === 0 ? (
-                <div className="rounded-2xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    No plugins match your search.
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {filtered.map((plugin) => (
-                        <PluginCard
-                            key={plugin.id}
-                            plugin={plugin}
-                            connected={connected.includes(plugin.id)}
-                            onAdd={setPending}
-                            onRemove={disconnect}
-                        />
-                    ))}
-                </div>
-            )}
-
-            {pending && (
-                <ConnectDialog
-                    plugin={pending}
-                    onConfirm={connect}
-                    onCancel={() => setPending(null)}
-                />
-            )}
-        </div>
+        </>
     )
 }
 

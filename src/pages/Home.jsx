@@ -1,20 +1,15 @@
 
 import { useState, useEffect, useRef } from 'react'
 import {
-    Sun,
-    Moon,
-    Plus,
-    KeyRound,
     SendHorizontal,
     Sparkles,
     Eye,
     EyeOff,
 } from 'lucide-react'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import Header from '@/components/header/Header'
 
 const KEY_STORAGE = 'sarvam_api_key'
 const CHAT_STORAGE = 'sarvam_chat_history'
-const THEME_STORAGE = 'sarvis_theme'
 const API_URL = 'https://api.sarvam.ai/v1/chat/completions'
 const MODEL = 'sarvam-105b'
 
@@ -171,15 +166,6 @@ function KeyDialog({ initialKey, onSave, onCancel, onRemove }) {
 }
 
 export default function Home() {
-    const [theme, setTheme] = useState(() => {
-        const saved = store.get(THEME_STORAGE)
-
-        if (saved === 'light' || saved === 'dark') return saved
-
-        return window.matchMedia?.('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light'
-    })
 
     const [apiKey, setApiKey] = useState(() => store.get(KEY_STORAGE) || '')
     const [showKeyDialog, setShowKeyDialog] = useState(
@@ -194,13 +180,13 @@ export default function Home() {
     const abortRef = useRef(null)
     const textareaRef = useRef(null)
 
-    // Apply theme globally
-    useEffect(() => {
-        const root = document.documentElement
 
-        root.classList.toggle('dark', theme === 'dark')
-        store.set(THEME_STORAGE, theme)
-    }, [theme])
+    useEffect(() => {
+        return () => {
+            abortRef.current?.abort()
+            abortRef.current = null
+        }
+    }, [])
 
     // Persist chat history
     useEffect(() => {
@@ -225,10 +211,7 @@ export default function Home() {
         el.style.height = Math.min(el.scrollHeight, 160) + 'px'
     }, [input])
 
-    const toggleTheme = () => {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
-    }
-
+  
     const saveKey = (key) => {
         store.set(KEY_STORAGE, key)
         setApiKey(key)
@@ -242,11 +225,13 @@ export default function Home() {
         setShowKeyDialog(true)
     }
 
+   
+
     const clearChat = () => {
         abortRef.current?.abort()
         abortRef.current = null
-
         setMessages([])
+        setInput('')
         setError('')
         setLoading(false)
     }
@@ -254,7 +239,7 @@ export default function Home() {
     const send = async () => {
         const text = input.trim()
 
-        if (!text || loading) return
+        if (!text || loading || abortRef.current) return
 
         if (!apiKey) {
             setShowKeyDialog(true)
@@ -301,7 +286,7 @@ export default function Home() {
                 }
 
                 if (res.status === 401 || res.status === 403) {
-                    setShowKeyDialog(true)
+                    if (abortRef.current === controller) setShowKeyDialog(true)
                     throw new Error(
                         detail || 'The API key was rejected. Enter a valid key.'
                     )
@@ -322,12 +307,14 @@ export default function Home() {
                 cleanReply(data?.choices?.[0]?.message?.content) ||
                 '(Empty response)'
 
+            if (abortRef.current !== controller) return
+
             setMessages((m) => [
                 ...m,
                 { role: 'assistant', content: reply },
             ])
         } catch (err) {
-            if (err.name === 'AbortError') return
+            if (err.name === 'AbortError' || abortRef.current !== controller) return
 
             setError(
                 err instanceof TypeError
@@ -343,7 +330,7 @@ export default function Home() {
     }
 
     const onKeyDown = (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault()
             send()
         }
@@ -352,57 +339,15 @@ export default function Home() {
     return (
         <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground">
 
-            {/* Single Header */}
-            <header className="flex h-14 shrink-0 items-center justify-between border-b border-border/60 bg-background/80 px-4 backdrop-blur-md">
-                <div className="flex items-center gap-2.5">
-                    <SidebarTrigger className="-ml-1" />
+                        
 
-                    <div className="h-4 w-px bg-border" />
-
-                    <span className="text-sm font-semibold tracking-tight">
-                        SarvisAI Chat
-                    </span>
-
-                    <span className="hidden rounded-full border border-indigo-500/25 bg-indigo-500/10 px-2 py-0.5 text-[11px] font-medium text-indigo-600 sm:inline-block dark:text-indigo-400">
-                        {MODEL}
-                    </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={clearChat}
-                        disabled={!messages.length && !loading}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        <Plus className="size-3.5" />
-                        <span className="hidden sm:inline">New chat</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => setShowKeyDialog(true)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-                    >
-                        <KeyRound className="size-3.5 text-indigo-500" />
-                        <span className="hidden sm:inline">API key</span>
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                        title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-                        className="inline-flex size-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    >
-                        {theme === 'dark' ? (
-                            <Sun className="size-4" />
-                        ) : (
-                            <Moon className="size-4" />
-                        )}
-                    </button>
-                </div>
-            </header>
+            <Header
+                title="SarvisAI Chat"
+                model={MODEL}
+                onNewChat={clearChat}
+                onApiKey={() => setShowKeyDialog(true)}
+                disableNewChat={!messages.length && !loading && !input.trim()}
+            />
 
             {/* Chat Thread */}
             <main
