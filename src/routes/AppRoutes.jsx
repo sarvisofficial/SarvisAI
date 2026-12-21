@@ -1,0 +1,19 @@
+import { Routes, Route } from 'react-router-dom'
+import AppLayout from '@/layouts/AppLayout'
+import Home from '@/pages/Home'
+import Plugins from '@/pages/Plugins'
+import NotFound from '@/pages/NotFound'
+
+const AppRoutes = () => {
+    return (
+        <Routes>
+            <Route element={<AppLayout />}>
+                <Route path="/" element={<Home />} />
+                <Route path="/plugins" element={<Plugins />} />
+                <Route path="*" element={<NotFound />} />
+            </Route>
+        </Routes>
+    )
+}
+
+export default AppRoutes
