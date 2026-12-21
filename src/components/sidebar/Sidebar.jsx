@@ -99,7 +99,7 @@ const defaultData = {
         },
     ],
     projects: [
-        {name: "Plugins", url: "/plugins", icon: Plug2},
+        {name: "Plugins(coming soon)", url: "/plugins", icon: Plug2},
         { name: "Design Engineering", url: "#", icon: Frame },
         { name: "Sales & Marketing", url: "#", icon: PieChart },
         { name: "Travel", url: "#", icon: Map },
