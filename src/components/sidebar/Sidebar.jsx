@@ -65,7 +65,7 @@ const defaultData = {
             icon: SquareTerminal,
             isActive: true,
             items: [
-                { title: "History", url: "#" },
+                { title: "Chat", url: "/" },
                 { title: "Starred", url: "#" },
                 { title: "Settings", url: "#" },
             ],
